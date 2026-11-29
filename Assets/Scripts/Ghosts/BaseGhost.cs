@@ -5,6 +5,18 @@ using UnityEngine;
 public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
 
     public static event EventHandler OnAnyGhostCaughtPlayer;
+    public static event EventHandler<OnAnyGhostEatenEventArgs> OnAnyGhostEaten;
+    public sealed class OnAnyGhostEatenEventArgs : EventArgs {
+        private readonly Vector3 position;
+
+        public OnAnyGhostEatenEventArgs(Vector3 position) {
+            this.position = position;
+        }
+
+        public Vector3 GetPosition() {
+            return position;
+        }
+    }
     
     public event EventHandler OnDirectionChanged;
     public event EventHandler OnFrightenedChanged;
@@ -84,6 +96,7 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticData() {
         OnAnyGhostCaughtPlayer = null;
+        OnAnyGhostEaten = null;
     }
 
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
@@ -292,7 +305,9 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         isReverseRequested = false;
 
         SetFrightened(false);
+        
         OnEatenChanged?.Invoke(this, EventArgs.Empty);
+        OnAnyGhostEaten?.Invoke(this, new OnAnyGhostEatenEventArgs(transform.position));
     }
 
     private void OnCellCenterReached() {

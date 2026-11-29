@@ -3,12 +3,34 @@ using UnityEngine;
 
 [DefaultExecutionOrder(-100)]
 public class ScoreManager : MonoBehaviour {
-    
+
     public static ScoreManager Instance { get; private set; }
 
     public event EventHandler OnScoreChanged;
 
+    public event EventHandler<OnGhostScoredEventArgs> OnGhostScored;
+    public sealed class OnGhostScoredEventArgs : EventArgs {
+        private readonly int points;
+        private readonly Vector3 position;
+
+        public OnGhostScoredEventArgs(int points, Vector3 position) {
+            this.points = points;
+            this.position = position;
+        }
+
+        public int GetPoints() {
+            return points;
+        }
+
+        public Vector3 GetPosition() {
+            return position;
+        }
+    }
+
+    [SerializeField] private GhostScoreSO ghostScoreSO;
+
     private int score;
+    private int ghostsEatenThisPowerPellet;
 
     private void Awake() {
         Instance = this;
@@ -16,10 +38,14 @@ public class ScoreManager : MonoBehaviour {
 
     private void OnEnable() {
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
+        Pellet.OnAnyPowerPelletEaten += Pellet_OnAnyPowerPelletEaten;
+        BaseGhost.OnAnyGhostEaten += BaseGhost_OnAnyGhostEaten;
     }
 
     private void OnDisable() {
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
+        Pellet.OnAnyPowerPelletEaten -= Pellet_OnAnyPowerPelletEaten;
+        BaseGhost.OnAnyGhostEaten -= BaseGhost_OnAnyGhostEaten;
     }
 
     private void OnDestroy() {
@@ -27,7 +53,7 @@ public class ScoreManager : MonoBehaviour {
             Instance = null;
         }
     }
-    
+
     public void ResetScore() {
         score = 0;
         OnScoreChanged?.Invoke(this, EventArgs.Empty);
@@ -35,6 +61,18 @@ public class ScoreManager : MonoBehaviour {
 
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
         AddPoints(e.GetPelletSO().GetPoints());
+    }
+
+    private void Pellet_OnAnyPowerPelletEaten(object sender, EventArgs e) {
+        ghostsEatenThisPowerPellet = 0;
+    }
+
+    private void BaseGhost_OnAnyGhostEaten(object sender, BaseGhost.OnAnyGhostEatenEventArgs e) {
+        int points = ghostScoreSO.GetPointsForConsecutiveGhost(ghostsEatenThisPowerPellet);
+        ghostsEatenThisPowerPellet++;
+
+        AddPoints(points);
+        OnGhostScored?.Invoke(this, new OnGhostScoredEventArgs(points, e.GetPosition()));
     }
 
     private void AddPoints(int points) {
