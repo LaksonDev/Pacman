@@ -40,12 +40,14 @@ public class ScoreManager : MonoBehaviour {
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
         Pellet.OnAnyPowerPelletEaten += Pellet_OnAnyPowerPelletEaten;
         BaseGhost.OnAnyGhostEaten += BaseGhost_OnAnyGhostEaten;
+        Fruit.OnAnyFruitEaten += Fruit_OnAnyFruitEaten;
     }
 
     private void OnDisable() {
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
         Pellet.OnAnyPowerPelletEaten -= Pellet_OnAnyPowerPelletEaten;
         BaseGhost.OnAnyGhostEaten -= BaseGhost_OnAnyGhostEaten;
+        Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
     }
 
     private void OnDestroy() {
@@ -57,6 +59,10 @@ public class ScoreManager : MonoBehaviour {
     public void ResetScore() {
         score = 0;
         OnScoreChanged?.Invoke(this, EventArgs.Empty);
+    }
+    
+    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
+        AddPoints(e.GetFruitSO().GetPoints());
     }
 
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
