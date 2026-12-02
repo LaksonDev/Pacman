@@ -13,8 +13,8 @@ public class PelletCounter : MonoBehaviour {
     }
 
     private void OnDisable() {
-        Pellet.OnAnyPelletSpawned += Pellet_OnAnyPelletSpawned;
-        Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
+        Pellet.OnAnyPelletSpawned -= Pellet_OnAnyPelletSpawned;
+        Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
     }
 
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
