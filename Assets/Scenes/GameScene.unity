@@ -1394,7 +1394,7 @@ GameObject:
   - component: {fileID: 1348848424}
   - component: {fileID: 1348848425}
   m_Layer: 0
-  m_Name: GhostScorePopupSpawner
+  m_Name: ScorePopupSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
