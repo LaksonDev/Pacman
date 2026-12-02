@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90e231248c30889469bd3897b5822fd7, type: 3}
+  m_Name: FruitTableSO
+  m_EditorClassIdentifier: Assembly-CSharp::FruitTableSO
+  fruitEntryArray:
+  - fromLevel: 1
+    fruitSO: {fileID: 11400000, guid: a6db74a02eb1fb44bb57e595aa7f669d, type: 2}
+  - fromLevel: 2
+    fruitSO: {fileID: 11400000, guid: e26302bf24e5ed54285948304fd8c402, type: 2}
+  - fromLevel: 3
+    fruitSO: {fileID: 11400000, guid: 8fb99488110921e4bbb179adbc718b41, type: 2}
+  - fromLevel: 4
+    fruitSO: {fileID: 11400000, guid: ed3171fd01bc7c7469b360769ffe116e, type: 2}
+  - fromLevel: 6
+    fruitSO: {fileID: 11400000, guid: be507a1d87a30db4fb4a821beeb67501, type: 2}
+  - fromLevel: 8
+    fruitSO: {fileID: 11400000, guid: fdebf94e456807243a1ed1679ed8ce59, type: 2}
+  - fromLevel: 10
+    fruitSO: {fileID: 11400000, guid: b60db503b6c4f6c4897939e018d8ab7e, type: 2}
+  - fromLevel: 12
+    fruitSO: {fileID: 11400000, guid: 5c5d496de0472e3428ef913e7345ce65, type: 2}
