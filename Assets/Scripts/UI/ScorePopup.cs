@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 [RequireComponent(typeof(TextMeshPro))]
-public class GhostScorePopup : MonoBehaviour {
+public class ScorePopup : MonoBehaviour {
 
     private const int SORTING_ORDER = 20;
 

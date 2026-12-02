@@ -8,12 +8,12 @@ public class ScoreManager : MonoBehaviour {
 
     public event EventHandler OnScoreChanged;
 
-    public event EventHandler<OnGhostScoredEventArgs> OnGhostScored;
-    public sealed class OnGhostScoredEventArgs : EventArgs {
+    public event EventHandler<OnWorldScoreAwardedEventArgs> OnWorldScoreAwarded;
+    public sealed class OnWorldScoreAwardedEventArgs : EventArgs {
         private readonly int points;
         private readonly Vector3 position;
 
-        public OnGhostScoredEventArgs(int points, Vector3 position) {
+        public OnWorldScoreAwardedEventArgs(int points, Vector3 position) {
             this.points = points;
             this.position = position;
         }
@@ -60,10 +60,6 @@ public class ScoreManager : MonoBehaviour {
         score = 0;
         OnScoreChanged?.Invoke(this, EventArgs.Empty);
     }
-    
-    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
-        AddPoints(e.GetFruitSO().GetPoints());
-    }
 
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
         AddPoints(e.GetPelletSO().GetPoints());
@@ -77,8 +73,18 @@ public class ScoreManager : MonoBehaviour {
         int points = ghostScoreSO.GetPointsForConsecutiveGhost(ghostsEatenThisPowerPellet);
         ghostsEatenThisPowerPellet++;
 
+        AwardWorldScore(points, e.GetPosition());
+    }
+
+    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
+        AwardWorldScore(e.GetFruitSO().GetPoints(), e.GetPosition());
+    }
+
+    private void AwardWorldScore(int points, Vector3 position) {
+        if (points <= 0) return;
+
         AddPoints(points);
-        OnGhostScored?.Invoke(this, new OnGhostScoredEventArgs(points, e.GetPosition()));
+        OnWorldScoreAwarded?.Invoke(this, new OnWorldScoreAwardedEventArgs(points, position));
     }
 
     private void AddPoints(int points) {
