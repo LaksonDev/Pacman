@@ -6,7 +6,7 @@ public class PlayerInput : MonoBehaviour {
 
     public static PlayerInput Instance { get; private set; }
 
-    public event EventHandler OnDirectionPressed;
+    public event EventHandler<OnDirectionPressedEventArgs> OnDirectionPressed;
     public sealed class OnDirectionPressedEventArgs : EventArgs {
         private readonly Vector2 direction;
 
