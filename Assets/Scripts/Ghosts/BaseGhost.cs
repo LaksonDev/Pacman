@@ -76,10 +76,12 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         GhostModeScheduler.Instance.OnFrightenedStarted += GhostModeScheduler_OnFrightenedStarted;
         GhostModeScheduler.Instance.OnFrightenedEnded += GhostModeScheduler_OnFrightenedEnded;
         OnAnyGhostCaughtPlayer += BaseGhost_OnAnyGhostCaughtPlayer;
+        RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
     }
 
     private void OnDisable() {
         OnAnyGhostCaughtPlayer -= BaseGhost_OnAnyGhostCaughtPlayer;
+        RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
         
         if (LevelManager.Instance != null) {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
@@ -103,7 +105,7 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         bool wasEaten = IsEaten();
 
         currentLevel = e.GetLevel();
-        isFrozen = false;
+        isFrozen = true;
         isReverseRequested = false;
         SetCurrentDirection(Vector2.zero);
         houseExitPosition = SnapToCellCenter(currentLevel.GetGhostHouseExitPosition());
@@ -123,6 +125,10 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         if (!startsInHouse) {
             StartCoroutine(StartMovingRoutine());
         }
+    }
+    
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        isFrozen = false;
     }
 
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
