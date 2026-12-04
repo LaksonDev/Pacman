@@ -7,6 +7,7 @@ public class PlayerInput : MonoBehaviour {
     public static PlayerInput Instance { get; private set; }
 
     public event EventHandler<OnDirectionPressedEventArgs> OnDirectionPressed;
+    public event EventHandler OnConfirmPressed;
     public sealed class OnDirectionPressedEventArgs : EventArgs {
         private readonly Vector2 direction;
 
@@ -36,8 +37,13 @@ public class PlayerInput : MonoBehaviour {
         
         playerInputActions.Player.Move.performed += Move_OnPerformed;
         playerInputActions.Player.Move.canceled += Move_OnCanceled;
+        playerInputActions.Player.ConfirmGameOver.performed += ConfirmGameOver_Onperformed;
         
         playerInputActions.Player.Enable();
+    }
+
+    private void ConfirmGameOver_Onperformed(InputAction.CallbackContext obj) {
+        OnConfirmPressed?.Invoke(this, EventArgs.Empty);
     }
 
     private void Move_OnCanceled(InputAction.CallbackContext obj) {
@@ -51,6 +57,7 @@ public class PlayerInput : MonoBehaviour {
     private void OnDestroy() {
         playerInputActions.Player.Move.performed -= Move_OnPerformed;
         playerInputActions.Player.Move.canceled -= Move_OnCanceled;
+        playerInputActions.Player.ConfirmGameOver.performed -= ConfirmGameOver_Onperformed;
 
         playerInputActions.Player.Disable();
         playerInputActions.Dispose();
