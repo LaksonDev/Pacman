@@ -48,6 +48,11 @@ public class Player : MonoBehaviour, ITeleportable {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         BaseGhost.OnAnyGhostCaughtPlayer += BaseGhost_OnAnyGhostCaughtPlayer;
         RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
+        ScoreManager.Instance.On10kPointsReached += ScoreManager_On10kPointsReached;
+    }
+
+    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
+        AddLife();
     }
 
     private void OnDisable() {
@@ -58,6 +63,7 @@ public class Player : MonoBehaviour, ITeleportable {
 
         BaseGhost.OnAnyGhostCaughtPlayer -= BaseGhost_OnAnyGhostCaughtPlayer;
         RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
+        ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
     }
     
     private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
@@ -87,6 +93,12 @@ public class Player : MonoBehaviour, ITeleportable {
         }
 
         OnLifeLost?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void AddLife() {
+        if (playerLives == 3) return;
+
+        playerLives++;
     }
 
     public void ResetLives() {
