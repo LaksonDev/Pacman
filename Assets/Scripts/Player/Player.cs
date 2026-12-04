@@ -47,14 +47,23 @@ public class Player : MonoBehaviour, ITeleportable {
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         BaseGhost.OnAnyGhostCaughtPlayer += BaseGhost_OnAnyGhostCaughtPlayer;
+        RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
+        ScoreManager.Instance.On10kPointsReached += ScoreManager_On10kPointsReached;
+    }
+
+    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
+        AddLife();
     }
 
     private void OnDisable() {
-        if (LevelManager.Instance == null) return;
+        if (LevelManager.Instance != null) {
+            LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
+            LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
+        }
 
-        LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
-        LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
         BaseGhost.OnAnyGhostCaughtPlayer -= BaseGhost_OnAnyGhostCaughtPlayer;
+        RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
+        ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
     }
     
     private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
@@ -86,6 +95,12 @@ public class Player : MonoBehaviour, ITeleportable {
         OnLifeLost?.Invoke(this, EventArgs.Empty);
     }
 
+    private void AddLife() {
+        if (playerLives == 3) return;
+
+        playerLives++;
+    }
+
     public void ResetLives() {
         playerLives = STARTING_LIVES;
     }
@@ -97,8 +112,12 @@ public class Player : MonoBehaviour, ITeleportable {
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         SetPosition(e.GetLevel().GetPlayerSpawnPosition());
         targetPosition = transform.position;
+
         ResetState();
-        StartCoroutine(UnlockMovementRoutine());
+    }
+
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        isMovementLocked = false;
     }
 
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {

@@ -43,6 +43,7 @@ public class GhostModeScheduler : MonoBehaviour {
     private void OnEnable() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
+        RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
         Pellet.OnAnyPowerPelletEaten += Pellet_OnAnyPowerPelletEaten;
     }
 
@@ -52,6 +53,7 @@ public class GhostModeScheduler : MonoBehaviour {
             LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
         }
 
+        RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
         Pellet.OnAnyPowerPelletEaten -= Pellet_OnAnyPowerPelletEaten;
     }
 
@@ -61,11 +63,17 @@ public class GhostModeScheduler : MonoBehaviour {
         }
     }
 
+
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         currentGhostMode = GhostMode.Scatter;
         isFrightened = false;
         phaseIndex = 0;
         phaseTimeLeft = ghostModeTimingSO.GetPhaseCount() > 0 ? ghostModeTimingSO.GetPhaseDuration(0) : 0f;
+
+        isRunning = false;
+    }
+
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
         isRunning = true;
     }
 

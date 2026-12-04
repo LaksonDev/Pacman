@@ -8,6 +8,7 @@ public class ScoreManager : MonoBehaviour {
 
     public event EventHandler OnScoreChanged;
 
+    public event EventHandler On10kPointsReached;
     public event EventHandler<OnWorldScoreAwardedEventArgs> OnWorldScoreAwarded;
     public sealed class OnWorldScoreAwardedEventArgs : EventArgs {
         private readonly int points;
@@ -31,6 +32,7 @@ public class ScoreManager : MonoBehaviour {
 
     private int score;
     private int ghostsEatenThisPowerPellet;
+    private bool isBonusGiven = false;
 
     private void Awake() {
         Instance = this;
@@ -58,6 +60,7 @@ public class ScoreManager : MonoBehaviour {
 
     public void ResetScore() {
         score = 0;
+        isBonusGiven = false;
         OnScoreChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -91,6 +94,12 @@ public class ScoreManager : MonoBehaviour {
         if (points <= 0) return;
 
         score += points;
+
+        if (score >= 10_000 && !isBonusGiven) {
+            isBonusGiven = true;
+            On10kPointsReached?.Invoke(this, EventArgs.Empty);
+        }
+        
         OnScoreChanged?.Invoke(this, EventArgs.Empty);
     }
 

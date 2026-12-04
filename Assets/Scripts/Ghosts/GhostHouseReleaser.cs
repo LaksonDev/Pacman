@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using UnityEngine;
 
 public class GhostHouseReleaser : MonoBehaviour {
@@ -14,6 +14,7 @@ public class GhostHouseReleaser : MonoBehaviour {
     private void OnEnable() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
+        RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
     }
 
@@ -23,6 +24,7 @@ public class GhostHouseReleaser : MonoBehaviour {
             LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
         }
 
+        RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
     }
 
@@ -30,17 +32,16 @@ public class GhostHouseReleaser : MonoBehaviour {
         nextIndex = 0;
         dotsEatenForNext = 0;
         secondsSinceLastDot = 0f;
-        isTimerRunning = true;
 
-        StartCoroutine(ReleaseAfterGhostsResetRoutine());
+        isTimerRunning = false;
     }
 
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
         isTimerRunning = false;
     }
 
-    private IEnumerator ReleaseAfterGhostsResetRoutine() {
-        yield return null;
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        isTimerRunning = true;
 
         ReleaseReadyGhosts();
     }
