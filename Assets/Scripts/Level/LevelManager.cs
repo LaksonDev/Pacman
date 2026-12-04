@@ -47,8 +47,10 @@ public class LevelManager : MonoBehaviour {
     private Level currentLevel;
     private int currentLevelNumber;
     private bool isTransitioning;
+    private bool isWaitingForRestartInput;
     private float roundRestartDelay = 3.5f;
     private float levelCompleteDelay = 2f;
+    private float gameOverInputDelay = 2.5f;
 
     private void Awake() {
         Instance = this;
@@ -57,8 +59,16 @@ public class LevelManager : MonoBehaviour {
     private void Start() {
         Player.Instance.OnLifeLost += Player_OnLifeLost;
         Player.Instance.OnGameOver += Player_OnGameOver;
+        PlayerInput.Instance.OnConfirmPressed += PlayerInput_OnConfirmPressed;
 
         LoadLevel(startingLevelNumber);
+    }
+
+    private void PlayerInput_OnConfirmPressed(object sender, EventArgs e) {
+        if (!isWaitingForRestartInput) return;
+
+        isWaitingForRestartInput = false;
+        RestartGame();
     }
 
     private IEnumerator LoadNextLevelRoutine() {
@@ -83,6 +93,14 @@ public class LevelManager : MonoBehaviour {
         
         OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber));
     }
+    
+    private void RestartGame() {
+        ScoreManager.Instance.ResetScore();
+        Player.Instance.ResetLives();
+        GameManager.Instance.ResetLevel();
+        LoadLevel(startingLevelNumber);
+        isTransitioning = false;
+    }
 
     private void UnloadCurrentLevel() {
         if (currentLevel == null) return;
@@ -106,6 +124,10 @@ public class LevelManager : MonoBehaviour {
             Player.Instance.OnGameOver -= Player_OnGameOver;
         }
 
+        if (PlayerInput.Instance != null) {
+            PlayerInput.Instance.OnConfirmPressed -= PlayerInput_OnConfirmPressed;
+        }
+
         if (Instance == this) {
             Instance = null;
         }
@@ -122,23 +144,19 @@ public class LevelManager : MonoBehaviour {
         if (isTransitioning) return;
         isTransitioning = true;
 
-        StartCoroutine(RestartGameRoutine());
+        StartCoroutine(GameOverRoutine());
+    }
+    
+    private IEnumerator GameOverRoutine() {
+        yield return new WaitForSeconds(gameOverInputDelay);
+
+        isWaitingForRestartInput = true;
     }
 
     private IEnumerator RestartRoundRoutine() {
         yield return new WaitForSeconds(roundRestartDelay);
 
         OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber));
-        isTransitioning = false;
-    }
-
-    private IEnumerator RestartGameRoutine() {
-        yield return new WaitForSeconds(roundRestartDelay);
-
-        ScoreManager.Instance.ResetScore();
-        Player.Instance.ResetLives();
-        GameManager.Instance.ResetLevel();
-        LoadLevel(startingLevelNumber);
         isTransitioning = false;
     }
 
