@@ -3037,6 +3037,8 @@ MonoBehaviour:
   nodesLayerMask:
     serializedVersion: 2
     m_Bits: 1024
+  elroyTableSO: {fileID: 11400000, guid: 186b559f3fa66a348b3edc7cb5010001, type: 2}
+  pelletCounter: {fileID: 1897873979}
 --- !u!50 &2518439762319679120
 Rigidbody2D:
   serializedVersion: 5
