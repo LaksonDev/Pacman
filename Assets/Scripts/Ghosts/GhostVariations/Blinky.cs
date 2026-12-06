@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class Blinky : BaseGhost {
@@ -10,6 +11,32 @@ public class Blinky : BaseGhost {
 
     [SerializeField] private ElroyTableSO elroyTableSO;
     [SerializeField] private PelletCounter pelletCounter;
+    [SerializeField] private GhostHouseReleaser ghostHouseReleaser;
+
+    private bool isElroySuspended;
+    
+    private void Start() {
+        LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
+        ghostHouseReleaser.OnAllGhostsReleased += GhostHouseReleaser_OnAllGhostsReleased;
+    }
+
+    private void OnDestroy() {
+        if (LevelManager.Instance != null) {
+            LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
+        }
+
+        if (ghostHouseReleaser != null) {
+            ghostHouseReleaser.OnAllGhostsReleased -= GhostHouseReleaser_OnAllGhostsReleased;
+        }
+    }
+
+    private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        isElroySuspended = e.IsRoundRestart();
+    }
+
+    private void GhostHouseReleaser_OnAllGhostsReleased(object sender, EventArgs e) {
+        isElroySuspended = false;
+    }
 
     protected override Vector2 GetChaseTarget() {
         return GetPlayerCell();
@@ -31,8 +58,10 @@ public class Blinky : BaseGhost {
     private ElroyStage GetElroyStage(out ElroyTier elroyTier) {
         elroyTier = elroyTableSO.GetTierFromLevel(GameManager.Instance.GetCurrentLevel());
 
+        if (isElroySuspended) return ElroyStage.None;
+
         int remainingPellets = pelletCounter.GetRemainingPelletCount();
-        
+
         if (remainingPellets <= 0) return ElroyStage.None;
 
         if (remainingPellets <= elroyTier.GetElroy2PelletsLeft()) return ElroyStage.Elroy2;
