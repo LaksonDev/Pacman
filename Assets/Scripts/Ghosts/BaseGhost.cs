@@ -269,10 +269,14 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         } else if (isFrightened) {
             multiplier = tier.GetGhostFrightenedSpeedMultiplier();
         } else {
-            multiplier = tier.GetGhostNormalSpeedMultiplier();
+            multiplier = GetNormalSpeedMultiplier(tier);
         }
 
         return baseSpeed * multiplier;
+    }
+
+    protected virtual float GetNormalSpeedMultiplier(LevelTier tier) {
+        return tier.GetGhostNormalSpeedMultiplier();
     }
 
     private void SetCurrentDirection(Vector2 direction) {
@@ -388,7 +392,13 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
 
         bool isScatter = GhostModeScheduler.Instance.GetCurrentMode() == GhostModeScheduler.GhostMode.Scatter;
 
-        return isScatter ? GetScatterCell() : GetChaseTarget();
+        if (isScatter && !ShouldIgnoreScatter()) return GetScatterCell();
+
+        return GetChaseTarget();
+    }
+
+    protected virtual bool ShouldIgnoreScatter() {
+        return false;
     }
 
     protected abstract Vector2 GetChaseTarget();

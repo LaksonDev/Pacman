@@ -1749,10 +1749,13 @@ MonoBehaviour:
   releaseQueue:
   - ghost: {fileID: 755998912}
     dotLimit: 0
+    globalDotLimit: 7
   - ghost: {fileID: 1990103108}
     dotLimit: 30
+    globalDotLimit: 17
   - ghost: {fileID: 1951254542}
     dotLimit: 60
+    globalDotLimit: 32
 --- !u!1 &1348848423
 GameObject:
   m_ObjectHideFlags: 0
@@ -3037,6 +3040,9 @@ MonoBehaviour:
   nodesLayerMask:
     serializedVersion: 2
     m_Bits: 1024
+  elroyTableSO: {fileID: 11400000, guid: 186b559f3fa66a348b3edc7cb5010001, type: 2}
+  pelletCounter: {fileID: 1897873979}
+  ghostHouseReleaser: {fileID: 1141626469}
 --- !u!50 &2518439762319679120
 Rigidbody2D:
   serializedVersion: 5

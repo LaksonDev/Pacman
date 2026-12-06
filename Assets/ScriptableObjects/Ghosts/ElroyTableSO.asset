@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f24c11d1ea97684ab5dedbb3aa33aea, type: 3}
+  m_Name: ElroyTableSO
+  m_EditorClassIdentifier: Assembly-CSharp::ElroyTableSO
+  elroyTierArray:
+  - fromLevel: 1
+    elroy1PelletsLeft: 20
+    elroy1SpeedPercent: 80
+    elroy2PelletsLeft: 10
+    elroy2SpeedPercent: 85
+  - fromLevel: 2
+    elroy1PelletsLeft: 30
+    elroy1SpeedPercent: 90
+    elroy2PelletsLeft: 15
+    elroy2SpeedPercent: 95
+  - fromLevel: 3
+    elroy1PelletsLeft: 40
+    elroy1SpeedPercent: 90
+    elroy2PelletsLeft: 20
+    elroy2SpeedPercent: 95
+  - fromLevel: 5
+    elroy1PelletsLeft: 40
+    elroy1SpeedPercent: 100
+    elroy2PelletsLeft: 20
+    elroy2SpeedPercent: 105
+  - fromLevel: 6
+    elroy1PelletsLeft: 50
+    elroy1SpeedPercent: 100
+    elroy2PelletsLeft: 25
+    elroy2SpeedPercent: 105
+  - fromLevel: 9
+    elroy1PelletsLeft: 60
+    elroy1SpeedPercent: 100
+    elroy2PelletsLeft: 30
+    elroy2SpeedPercent: 105
+  - fromLevel: 12
+    elroy1PelletsLeft: 80
+    elroy1SpeedPercent: 100
+    elroy2PelletsLeft: 40
+    elroy2SpeedPercent: 105
+  - fromLevel: 15
+    elroy1PelletsLeft: 100
+    elroy1SpeedPercent: 100
+    elroy2PelletsLeft: 50
+    elroy2SpeedPercent: 105
+  - fromLevel: 19
+    elroy1PelletsLeft: 120
+    elroy1SpeedPercent: 100
+    elroy2PelletsLeft: 60
+    elroy2SpeedPercent: 105

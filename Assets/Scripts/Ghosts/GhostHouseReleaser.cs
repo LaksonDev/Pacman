@@ -3,10 +3,14 @@ using UnityEngine;
 
 public class GhostHouseReleaser : MonoBehaviour {
 
+    public event EventHandler OnAllGhostsReleased;
+
     [SerializeField] private GhostReleaseEntry[] releaseQueue;
 
     private int nextIndex;
     private int dotsEatenForNext;
+    private int globalDotsEaten;
+    private bool isUsingGlobalCounter;
     private float secondsSinceLastDot;
     private bool isTimerRunning;
     private float noDotTimeoutSeconds = 4f;
@@ -31,9 +35,11 @@ public class GhostHouseReleaser : MonoBehaviour {
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         nextIndex = 0;
         dotsEatenForNext = 0;
+        globalDotsEaten = 0;
         secondsSinceLastDot = 0f;
-
         isTimerRunning = false;
+
+        isUsingGlobalCounter = e.IsRoundRestart();
     }
 
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
@@ -61,21 +67,40 @@ public class GhostHouseReleaser : MonoBehaviour {
         if (nextIndex >= releaseQueue.Length) return;
 
         secondsSinceLastDot = 0f;
-        dotsEatenForNext++;
+
+        if (isUsingGlobalCounter) {
+            globalDotsEaten++;
+        } else {
+            dotsEatenForNext++;
+        }
+
         ReleaseReadyGhosts();
     }
 
     private void ReleaseReadyGhosts() {
-        while (nextIndex < releaseQueue.Length && dotsEatenForNext >= releaseQueue[nextIndex].GetDotLimit()) {
+        while (nextIndex < releaseQueue.Length && IsNextGhostReady()) {
             ReleaseNextGhost();
         }
+    }
+
+    private bool IsNextGhostReady() {
+        GhostReleaseEntry entry = releaseQueue[nextIndex];
+
+        return isUsingGlobalCounter
+            ? globalDotsEaten >= entry.GetGlobalDotLimit()
+            : dotsEatenForNext >= entry.GetDotLimit();
     }
 
     private void ReleaseNextGhost() {
         releaseQueue[nextIndex].GetGhost().ReleaseFromHouse();
 
         nextIndex++;
+
         dotsEatenForNext = 0;
         secondsSinceLastDot = 0f;
+
+        if (nextIndex >= releaseQueue.Length) {
+            OnAllGhostsReleased?.Invoke(this, EventArgs.Empty);
+        }
     }
 }
