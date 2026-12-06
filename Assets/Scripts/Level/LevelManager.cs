@@ -11,10 +11,12 @@ public class LevelManager : MonoBehaviour {
     public sealed class OnLevelLoadedEventArgs : EventArgs {
         private readonly Level level;
         private readonly int levelNumber;
+        private readonly bool isRoundRestart;
 
-        public OnLevelLoadedEventArgs(Level level, int levelNumber) {
+        public OnLevelLoadedEventArgs(Level level, int levelNumber, bool isRoundRestart) {
             this.level = level;
             this.levelNumber = levelNumber;
+            this.isRoundRestart = isRoundRestart;
         }
 
         public Level GetLevel() {
@@ -23,6 +25,10 @@ public class LevelManager : MonoBehaviour {
 
         public int GetLevelNumber() {
             return levelNumber;
+        }
+        
+        public bool IsRoundRestart() {
+            return isRoundRestart;
         }
     }
 
@@ -91,7 +97,7 @@ public class LevelManager : MonoBehaviour {
         currentLevel.name = levelPrefab.name;
         currentLevelNumber = levelNumber;
         
-        OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber));
+        OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber, false));
     }
     
     private void RestartGame() {
@@ -156,7 +162,7 @@ public class LevelManager : MonoBehaviour {
     private IEnumerator RestartRoundRoutine() {
         yield return new WaitForSeconds(roundRestartDelay);
 
-        OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber));
+        OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber, true));
         isTransitioning = false;
     }
 
