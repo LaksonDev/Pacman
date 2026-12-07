@@ -1,0 +1,156 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+public class SoundManager : MonoBehaviour {
+
+    public static SoundManager Instance { get; private set; }
+
+    [SerializeField] private AudioClipsRefsSO audioClipsRefsSO;
+    
+    private float sfxVolume = 1f;
+    private float musicVolume = 0.5f;
+    private float pelletSoundSeconds = 0.1f;
+    private AudioSource sfxSource;
+    private AudioSource pelletSource;
+    private AudioSource musicSource;
+
+    private WaitForSeconds pelletSoundWait;
+    private Coroutine pelletSoundRoutine;
+
+    private void Awake() {
+        Instance = this;
+
+        sfxSource = CreateAudioSource(sfxVolume);
+        pelletSource = CreateAudioSource(sfxVolume);
+        musicSource = CreateAudioSource(musicVolume);
+
+        pelletSoundWait = new WaitForSeconds(pelletSoundSeconds);
+    }
+
+    private void Start() {
+        LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
+        LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
+        RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
+
+        Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
+        Fruit.OnAnyFruitEaten += Fruit_OnAnyFruitEaten;
+        BaseGhost.OnAnyGhostEaten += BaseGhost_OnAnyGhostEaten;
+        BaseGhost.OnAnyGhostCaughtPlayer += BaseGhost_OnAnyGhostCaughtPlayer;
+
+        ScoreManager.Instance.On10kPointsReached += ScoreManager_On10kPointsReached;
+        
+        if (LevelManager.Instance.GetCurentLevel() != null) {
+            PlayReadyMusic();
+        }
+    }
+
+    private void OnDestroy() {
+        if (Instance == this) {
+            Instance = null;
+        }
+
+        RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
+        Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
+        Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
+        BaseGhost.OnAnyGhostEaten -= BaseGhost_OnAnyGhostEaten;
+        BaseGhost.OnAnyGhostCaughtPlayer -= BaseGhost_OnAnyGhostCaughtPlayer;
+
+        if (LevelManager.Instance != null) {
+            LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
+            LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
+        }
+
+        if (ScoreManager.Instance != null) {
+            ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
+        }
+    }
+    
+    private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        PlayReadyMusic();
+    }
+
+    private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
+        PlayMusic(audioClipsRefsSO.GetMusicLevelComplete(), false);
+    }
+
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        StopMusic();
+    }
+    
+    private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
+        PlayPelletSfx(audioClipsRefsSO.GetPelletWaka());
+    }
+
+    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
+        PlaySfx(audioClipsRefsSO.GetFruitEaten());
+    }
+
+    private void BaseGhost_OnAnyGhostEaten(object sender, BaseGhost.OnAnyGhostEatenEventArgs e) {
+        PlaySfx(audioClipsRefsSO.GetGhostEaten());
+    }
+    
+    private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
+        StopMusic();
+        PlaySfx(audioClipsRefsSO.GetPacmanDeath());
+    }
+
+    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
+        PlaySfx(audioClipsRefsSO.GetExtraLife());
+    }
+
+    private void PlayReadyMusic() {
+        PlayMusic(audioClipsRefsSO.GetMusicReady(), false);
+    }
+
+    private void PlaySfx(AudioClip clip) {
+        if (clip == null) return;
+
+        sfxSource.PlayOneShot(clip);
+    }
+
+    private void PlayPelletSfx(AudioClip clip) {
+        if (clip == null) return;
+
+        pelletSource.clip = clip;
+        pelletSource.Play();
+
+        if (pelletSoundRoutine != null) {
+            StopCoroutine(pelletSoundRoutine);
+        }
+
+        pelletSoundRoutine = StartCoroutine(PelletSoundRoutine());
+    }
+
+    private IEnumerator PelletSoundRoutine() {
+        yield return pelletSoundWait;
+
+        pelletSource.Stop();
+        pelletSoundRoutine = null;
+    }
+
+    private void PlayMusic(AudioClip clip, bool loop) {
+        if (clip == null) {
+            musicSource.Stop();
+            return;
+        }
+
+        if (musicSource.clip == clip && musicSource.isPlaying) return;
+
+        musicSource.clip = clip;
+        musicSource.loop = loop;
+        musicSource.Play();
+    }
+
+    private void StopMusic() {
+        musicSource.Stop();
+    }
+
+    private AudioSource CreateAudioSource(float volume) {
+        AudioSource audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
+        audioSource.volume = volume;
+        return audioSource;
+    }
+}
