@@ -32,8 +32,10 @@ public class LivesUI : MonoBehaviour {
         if (LevelManager.Instance != null) {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
         }
-        
-        ScoreManager.Instance.On10kPointsReached += ScoreManager_On10kPointsReached;
+
+        if (ScoreManager.Instance != null) {
+            ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
+        }
     }
 
     private void Player_OnLivesChanged(object sender, EventArgs e) {

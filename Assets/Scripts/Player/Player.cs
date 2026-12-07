@@ -63,7 +63,10 @@ public class Player : MonoBehaviour, ITeleportable {
 
         BaseGhost.OnAnyGhostCaughtPlayer -= BaseGhost_OnAnyGhostCaughtPlayer;
         RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
-        ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
+
+        if (ScoreManager.Instance != null) {
+            ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
+        }
     }
     
     private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
