@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class ScoreBlinkUI : MonoBehaviour {
     
-    [SerializeField] private TextMeshProUGUI UPTextMesh;
+    [SerializeField] private TextMeshProUGUI[] textMeshes = new TextMeshProUGUI[2];
     [SerializeField, Min(0.05f)] private float blinkInterval = 0.25f;
 
     private Coroutine blinkRoutine;
@@ -38,7 +38,11 @@ public class ScoreBlinkUI : MonoBehaviour {
 
         while (true) {
             int phase = Mathf.FloorToInt((Time.time - startTime) / blinkInterval);
-            UPTextMesh.enabled = phase % 2 != 0;
+            foreach (TextMeshProUGUI textMesh in textMeshes) {
+                if (textMesh != null) {
+                    textMesh.enabled = phase % 2 != 0;
+                }
+            }
 
             yield return null;
         }
@@ -50,8 +54,10 @@ public class ScoreBlinkUI : MonoBehaviour {
             blinkRoutine = null;
         }
         
-        if (UPTextMesh != null) {
-            UPTextMesh.enabled = true;
+        foreach (TextMeshProUGUI textMesh in textMeshes) {
+            if (textMesh != null) {
+                textMesh.enabled = true;
+            }
         }
     }
 }
