@@ -72,6 +72,7 @@ public class LevelManager : MonoBehaviour {
 
     private void PlayerInput_OnConfirmPressed(object sender, EventArgs e) {
         if (!isWaitingForRestartInput) return;
+        if (GameManager.Instance.IsGamePaused()) return;
 
         isWaitingForRestartInput = false;
         RestartGame();

@@ -42,6 +42,7 @@ public class RoundStartController : MonoBehaviour {
 
     private void PlayerInput_OnDirectionPressed(object sender, PlayerInput.OnDirectionPressedEventArgs e) {
         if (!isWaitingForStart) return;
+        if (GameManager.Instance.IsGamePaused()) return;
 
         if (e.GetDirection().x == 0f) return;
 

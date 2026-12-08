@@ -19,6 +19,8 @@ public class GhostEatFreezeController : MonoBehaviour {
     private void Update() {
         if (!isFreezing) return;
 
+        if (GameManager.Instance.IsGamePaused()) return;
+
         freezeTimeLeft -= Time.unscaledDeltaTime;
 
         if (freezeTimeLeft <= 0f) {
@@ -32,13 +34,16 @@ public class GhostEatFreezeController : MonoBehaviour {
         if (isFreezing) return;
 
         isFreezing = true;
-        Time.timeScale = 0f;
+        GameManager.Instance.RequestTimeStop();
     }
 
     private void EndFreeze() {
         if (!isFreezing) return;
 
         isFreezing = false;
-        Time.timeScale = 1f;
+
+        if (GameManager.Instance != null) {
+            GameManager.Instance.ReleaseTimeStop();
+        }
     }
 }

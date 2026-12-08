@@ -29,6 +29,7 @@ public class SoundManager : MonoBehaviour {
     }
 
     private void Start() {
+        GameManager.Instance.OnPauseChanged += GameManager_OnPauseChanged;
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
         RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
@@ -50,6 +51,10 @@ public class SoundManager : MonoBehaviour {
             Instance = null;
         }
 
+        if (GameManager.Instance != null) {
+            GameManager.Instance.OnPauseChanged -= GameManager_OnPauseChanged;
+        }
+
         RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
         Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
@@ -64,6 +69,26 @@ public class SoundManager : MonoBehaviour {
         if (ScoreManager.Instance != null) {
             ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
         }
+    }
+
+    private void GameManager_OnPauseChanged(object sender, GameManager.OnPauseChangedEventArgs e) {
+        SetAudioPaused(e.IsPaused());
+    }
+
+    private void SetAudioPaused(bool isPaused) {
+        AudioSource[] audioSources = { sfxSource, pelletSource, musicSource };
+
+        foreach (AudioSource audioSource in audioSources) {
+            if (isPaused) {
+                audioSource.Pause();
+            } else {
+                audioSource.UnPause();
+            }
+        }
+    }
+
+    private bool IsGamePaused() {
+        return GameManager.Instance != null && GameManager.Instance.IsGamePaused();
     }
     
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
@@ -104,13 +129,13 @@ public class SoundManager : MonoBehaviour {
     }
 
     private void PlaySfx(AudioClip clip) {
-        if (clip == null) return;
+        if (clip == null || IsGamePaused()) return;
 
         sfxSource.PlayOneShot(clip);
     }
 
     private void PlayPelletSfx(AudioClip clip) {
-        if (clip == null) return;
+        if (clip == null || IsGamePaused()) return;
 
         pelletSource.clip = clip;
         pelletSource.Play();
@@ -134,6 +159,8 @@ public class SoundManager : MonoBehaviour {
             musicSource.Stop();
             return;
         }
+
+        if (IsGamePaused()) return;
 
         if (musicSource.clip == clip && musicSource.isPlaying) return;
 
