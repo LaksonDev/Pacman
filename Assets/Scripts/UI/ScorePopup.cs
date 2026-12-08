@@ -24,6 +24,8 @@ public class ScorePopup : MonoBehaviour {
     }
 
     private void Update() {
+        if (GameManager.Instance.IsGamePaused()) return;
+        
         float deltaTime = Time.unscaledDeltaTime;
 
         transform.position += Vector3.up * (riseSpeed * deltaTime);
