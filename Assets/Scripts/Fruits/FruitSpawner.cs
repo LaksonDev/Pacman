@@ -1,4 +1,6 @@
 using UnityEngine;
+using System;
+using Random = UnityEngine.Random;
 
 public class FruitSpawner : MonoBehaviour {
 
@@ -13,18 +15,24 @@ public class FruitSpawner : MonoBehaviour {
     private int nextThresholdIndex;
     private Fruit activeFruit;
     private float fruitTimeLeft;
+    private bool isGameOver;
 
     private void OnEnable() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
         Fruit.OnAnyFruitEaten += Fruit_OnAnyFruitEaten;
+        Player.Instance.OnGameOver += Player_OnGameOver;
     }
 
     private void OnDisable() {
         if (LevelManager.Instance != null) {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
             LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
+        }
+        
+        if (Player.Instance != null) {
+            Player.Instance.OnGameOver -= Player_OnGameOver;
         }
 
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
@@ -42,6 +50,8 @@ public class FruitSpawner : MonoBehaviour {
     }
 
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        isGameOver = false;
+
         if (e.GetLevel() != currentLevel) {
             currentLevel = e.GetLevel();
             pelletsEatenThisLevel = 0;
@@ -50,12 +60,19 @@ public class FruitSpawner : MonoBehaviour {
 
         DespawnFruit();
     }
+    
+    private void Player_OnGameOver(object sender, EventArgs e) {
+        isGameOver = true;
+        DespawnFruit();
+    }
 
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
         DespawnFruit();
     }
 
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
+        if (isGameOver) return;
+
         pelletsEatenThisLevel++;
 
         if (nextThresholdIndex >= spawnThresholdArray.Length) return;
@@ -66,6 +83,8 @@ public class FruitSpawner : MonoBehaviour {
     }
 
     private void SpawnFruit() {
+        if (isGameOver) return;
+
         DespawnFruit();
 
         FruitSO fruitSO = fruitTableSO.GetFruitSOForLevel(GameManager.Instance.GetCurrentLevel());
