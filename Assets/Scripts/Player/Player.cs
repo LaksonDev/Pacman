@@ -10,6 +10,7 @@ public class Player : MonoBehaviour, ITeleportable {
     public event EventHandler OnLifeLost;
     public event EventHandler OnGameOver;
     public event EventHandler OnDeathAnimationStarted;
+    public event EventHandler OnGhostCaught;
 
     private const float PLAYER_DEFAULT_FACING_ANGLE = 0f;
     private const float CELL_SIZE = 1f;
@@ -73,7 +74,8 @@ public class Player : MonoBehaviour, ITeleportable {
         if (isMovementLocked) return;
 
         isMovementLocked = true;
-        SetWalking(false);
+
+        OnGhostCaught?.Invoke(this, EventArgs.Empty);
 
         StartCoroutine(DeathSequenceRoutine());
         LoseLife();
