@@ -11,6 +11,7 @@ public class SoundManager : MonoBehaviour {
     private float sfxVolume = 1f;
     private float musicVolume = 0.5f;
     private float pelletSoundSeconds = 0.1f;
+    private bool isMuted;
     private AudioSource sfxSource;
     private AudioSource pelletSource;
     private AudioSource musicSource;
@@ -29,6 +30,10 @@ public class SoundManager : MonoBehaviour {
     }
 
     private void Start() {
+        if (PlayerInput.Instance != null) {
+            PlayerInput.Instance.OnMutePressed += PlayerInput_OnMutePressed;
+        }
+
         GameManager.Instance.OnPauseChanged += GameManager_OnPauseChanged;
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
@@ -55,6 +60,10 @@ public class SoundManager : MonoBehaviour {
             GameManager.Instance.OnPauseChanged -= GameManager_OnPauseChanged;
         }
 
+        if (PlayerInput.Instance != null) {
+            PlayerInput.Instance.OnMutePressed -= PlayerInput_OnMutePressed;
+        }
+
         RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
         Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
@@ -73,6 +82,13 @@ public class SoundManager : MonoBehaviour {
 
     private void GameManager_OnPauseChanged(object sender, GameManager.OnPauseChangedEventArgs e) {
         SetAudioPaused(e.IsPaused());
+    }
+
+    private void PlayerInput_OnMutePressed(object sender, EventArgs e) {
+        isMuted = !isMuted;
+        sfxSource.mute = isMuted;
+        pelletSource.mute = isMuted;
+        musicSource.mute = isMuted;
     }
 
     private void SetAudioPaused(bool isPaused) {
