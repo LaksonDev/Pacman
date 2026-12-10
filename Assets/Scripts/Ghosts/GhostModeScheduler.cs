@@ -47,6 +47,22 @@ public class GhostModeScheduler : MonoBehaviour {
         Pellet.OnAnyPowerPelletEaten += Pellet_OnAnyPowerPelletEaten;
     }
 
+    private void Update() {
+        if (!isRunning) return;
+
+        if (isFrightened) {
+            frightenedTimeLeft -= Time.deltaTime;
+
+            if (frightenedTimeLeft <= 0f) {
+                EndFrightened();
+            }
+
+            return;
+        }
+
+        AdvanceScatterChaseClock();
+    }
+
     private void OnDisable() {
         if (LevelManager.Instance != null) {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
@@ -63,7 +79,6 @@ public class GhostModeScheduler : MonoBehaviour {
         }
     }
 
-
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         currentGhostMode = GhostMode.Scatter;
         isFrightened = false;
@@ -73,12 +88,12 @@ public class GhostModeScheduler : MonoBehaviour {
         isRunning = false;
     }
 
-    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
-        isRunning = true;
-    }
-
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
         isRunning = false;
+    }
+
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        isRunning = true;
     }
 
     private void Pellet_OnAnyPowerPelletEaten(object sender, EventArgs e) {
@@ -90,22 +105,6 @@ public class GhostModeScheduler : MonoBehaviour {
         isFrightened = true;
         frightenedTimeLeft = duration;
         OnFrightenedStarted?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void Update() {
-        if (!isRunning) return;
-
-        if (isFrightened) {
-            frightenedTimeLeft -= Time.deltaTime;
-
-            if (frightenedTimeLeft <= 0f) {
-                EndFrightened();
-            }
-
-            return;
-        }
-
-        AdvanceScatterChaseClock();
     }
 
     private void AdvanceScatterChaseClock() {

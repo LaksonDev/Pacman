@@ -58,6 +58,10 @@ public class GameManager : MonoBehaviour {
         }
     }
 
+    private void PlayerInput_OnPausePressed(object sender, EventArgs e) {
+        TogglePause();
+    }
+
     public void AdvanceLevel() {
         currentLevel++;
         currentTier = levelTableSO.GetTierFromLevel(currentLevel);
@@ -92,10 +96,6 @@ public class GameManager : MonoBehaviour {
     private void ApplyTimeScale() {
         bool isTimeStopped = isGamePaused || timeStopRequestCount > 0;
         Time.timeScale = isTimeStopped ? 0f : 1f;
-    }
-
-    private void PlayerInput_OnPausePressed(object sender, EventArgs e) {
-        TogglePause();
     }
 
     public bool IsGamePaused() {

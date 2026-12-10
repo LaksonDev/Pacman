@@ -1,4 +1,6 @@
 using UnityEngine;
+using System;
+using Random = UnityEngine.Random;
 
 public class FruitSpawner : MonoBehaviour {
 
@@ -13,22 +15,19 @@ public class FruitSpawner : MonoBehaviour {
     private int nextThresholdIndex;
     private Fruit activeFruit;
     private float fruitTimeLeft;
+    private bool isGameOver;
+    private bool isSubscribedToPlayer;
 
     private void OnEnable() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
         Fruit.OnAnyFruitEaten += Fruit_OnAnyFruitEaten;
+        TrySubscribeToPlayer();
     }
 
-    private void OnDisable() {
-        if (LevelManager.Instance != null) {
-            LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
-            LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
-        }
-
-        Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
-        Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
+    private void Start() {
+        TrySubscribeToPlayer();
     }
 
     private void Update() {
@@ -41,7 +40,31 @@ public class FruitSpawner : MonoBehaviour {
         }
     }
 
+    private void OnDisable() {
+        if (LevelManager.Instance != null) {
+            LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
+            LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
+        }
+        
+        if (isSubscribedToPlayer && Player.Instance != null) {
+            Player.Instance.OnGameOver -= Player_OnGameOver;
+        }
+        isSubscribedToPlayer = false;
+
+        Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
+        Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
+    }
+
+    private void TrySubscribeToPlayer() {
+        if (isSubscribedToPlayer || Player.Instance == null) return;
+
+        Player.Instance.OnGameOver += Player_OnGameOver;
+        isSubscribedToPlayer = true;
+    }
+
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        isGameOver = false;
+
         if (e.GetLevel() != currentLevel) {
             currentLevel = e.GetLevel();
             pelletsEatenThisLevel = 0;
@@ -56,6 +79,8 @@ public class FruitSpawner : MonoBehaviour {
     }
 
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
+        if (isGameOver) return;
+
         pelletsEatenThisLevel++;
 
         if (nextThresholdIndex >= spawnThresholdArray.Length) return;
@@ -65,7 +90,20 @@ public class FruitSpawner : MonoBehaviour {
         SpawnFruit();
     }
 
+    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
+        if ((Fruit)sender == activeFruit) {
+            activeFruit = null;
+        }
+    }
+
+    private void Player_OnGameOver(object sender, EventArgs e) {
+        isGameOver = true;
+        DespawnFruit();
+    }
+
     private void SpawnFruit() {
+        if (isGameOver) return;
+
         DespawnFruit();
 
         FruitSO fruitSO = fruitTableSO.GetFruitSOForLevel(GameManager.Instance.GetCurrentLevel());
@@ -76,12 +114,6 @@ public class FruitSpawner : MonoBehaviour {
         activeFruit.Setup(fruitSO);
 
         fruitTimeLeft = Random.Range(lifetimeRangeSeconds.x, lifetimeRangeSeconds.y);
-    }
-
-    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
-        if ((Fruit)sender == activeFruit) {
-            activeFruit = null;
-        }
     }
 
     private void DespawnFruit() {

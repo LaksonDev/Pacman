@@ -41,6 +41,14 @@ public class GhostVisual : MonoBehaviour {
         UpdateEyes();
     }
 
+    private void Start() {
+        Player.Instance.OnDeathAnimationStarted += Player_OnDeathAnimationStarted;
+    }
+
+    private void Update() {
+        UpdateBodySprite();
+    }
+
     private void OnDisable() {
         ghost.OnDirectionChanged -= Ghost_OnDirectionChanged;
         ghost.OnFrightenedChanged -= Ghost_OnFrightenedChanged;
@@ -50,34 +58,11 @@ public class GhostVisual : MonoBehaviour {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
         }
     }
-    
-    private void Start() {
-        Player.Instance.OnDeathAnimationStarted += Player_OnDeathAnimationStarted;
-    }
 
     private void OnDestroy() {
         if (Player.Instance != null) {
             Player.Instance.OnDeathAnimationStarted -= Player_OnDeathAnimationStarted;
         }
-    }
-
-    private void Update() {
-        UpdateBodySprite();
-    }
-    
-    private void Player_OnDeathAnimationStarted(object sender, EventArgs e) {
-        isHiddenForDeath = true;
-        RefreshAppearance();
-    }
-
-    private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
-        isHiddenForDeath = false;
-        RefreshAppearance();
-    }
-    
-    private void Ghost_OnEatenChanged(object sender, EventArgs e) {
-        RefreshAppearance();
-        UpdateEyes();
     }
 
     private void Ghost_OnDirectionChanged(object sender, EventArgs e) {
@@ -87,6 +72,21 @@ public class GhostVisual : MonoBehaviour {
     private void Ghost_OnFrightenedChanged(object sender, EventArgs e) {
         RefreshAppearance();
         UpdateEyes();
+    }
+
+    private void Ghost_OnEatenChanged(object sender, EventArgs e) {
+        RefreshAppearance();
+        UpdateEyes();
+    }
+
+    private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        isHiddenForDeath = false;
+        RefreshAppearance();
+    }
+
+    private void Player_OnDeathAnimationStarted(object sender, EventArgs e) {
+        isHiddenForDeath = true;
+        RefreshAppearance();
     }
 
     private void RefreshAppearance() {

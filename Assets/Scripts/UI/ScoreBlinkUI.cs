@@ -24,13 +24,26 @@ public class ScoreBlinkUI : MonoBehaviour {
         StopBlinking();
     }
 
+    private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
+        StopBlinking();
+        blinkRoutine = StartCoroutine(BlinkRoutine());
+    }
+
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         StopBlinking();
     }
 
-    private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
-        StopBlinking();
-        blinkRoutine = StartCoroutine(BlinkRoutine());
+    private void StopBlinking() {
+        if (blinkRoutine != null) {
+            StopCoroutine(blinkRoutine);
+            blinkRoutine = null;
+        }
+        
+        foreach (TextMeshProUGUI textMesh in textMeshes) {
+            if (textMesh != null) {
+                textMesh.enabled = true;
+            }
+        }
     }
 
     private IEnumerator BlinkRoutine() {
@@ -45,19 +58,6 @@ public class ScoreBlinkUI : MonoBehaviour {
             }
 
             yield return null;
-        }
-    }
-
-    private void StopBlinking() {
-        if (blinkRoutine != null) {
-            StopCoroutine(blinkRoutine);
-            blinkRoutine = null;
-        }
-        
-        foreach (TextMeshProUGUI textMesh in textMeshes) {
-            if (textMesh != null) {
-                textMesh.enabled = true;
-            }
         }
     }
 }

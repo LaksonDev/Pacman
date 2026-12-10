@@ -18,11 +18,6 @@ public class ScorePopup : MonoBehaviour {
         GetComponent<MeshRenderer>().sortingOrder = SORTING_ORDER;
     }
 
-    public void Setup(int points) {
-        textMesh.text = points.ToString();
-        timeLeft = lifetimeSeconds;
-    }
-
     private void Update() {
         if (GameManager.Instance.IsGamePaused()) return;
         
@@ -34,5 +29,10 @@ public class ScorePopup : MonoBehaviour {
         if (timeLeft <= 0f) {
             Destroy(gameObject);
         }
+    }
+
+    public void Setup(int points) {
+        textMesh.text = points.ToString();
+        timeLeft = lifetimeSeconds;
     }
 }

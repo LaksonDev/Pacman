@@ -58,12 +58,6 @@ public class ScoreManager : MonoBehaviour {
         }
     }
 
-    public void ResetScore() {
-        score = 0;
-        isBonusGiven = false;
-        OnScoreChanged?.Invoke(this, EventArgs.Empty);
-    }
-
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
         AddPoints(e.GetPelletSO().GetPoints());
     }
@@ -81,6 +75,12 @@ public class ScoreManager : MonoBehaviour {
 
     private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
         AwardWorldScore(e.GetFruitSO().GetPoints(), e.GetPosition());
+    }
+
+    public void ResetScore() {
+        score = 0;
+        isBonusGiven = false;
+        OnScoreChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void AwardWorldScore(int points, Vector3 position) {

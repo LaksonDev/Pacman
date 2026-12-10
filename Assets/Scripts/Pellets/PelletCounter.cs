@@ -17,6 +17,10 @@ public class PelletCounter : MonoBehaviour {
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
     }
 
+    private void Pellet_OnAnyPelletSpawned(object sender, EventArgs e) {
+        remainingPellets++;
+    }
+
     private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
         if (remainingPellets <= 0) return;
 
@@ -25,10 +29,6 @@ public class PelletCounter : MonoBehaviour {
         if (remainingPellets == 0) {
             OnAllPelletsEaten?.Invoke(this, EventArgs.Empty);
         }
-    }
-
-    private void Pellet_OnAnyPelletSpawned(object sender, EventArgs e) {
-        remainingPellets++;
     }
 
     public void ResetCount() {
