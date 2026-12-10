@@ -16,13 +16,18 @@ public class FruitSpawner : MonoBehaviour {
     private Fruit activeFruit;
     private float fruitTimeLeft;
     private bool isGameOver;
+    private bool isSubscribedToPlayer;
 
-    private void Start() {
+    private void OnEnable() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
         Fruit.OnAnyFruitEaten += Fruit_OnAnyFruitEaten;
-        Player.Instance.OnGameOver += Player_OnGameOver;
+        TrySubscribeToPlayer();
+    }
+
+    private void Start() {
+        TrySubscribeToPlayer();
     }
 
     private void Update() {
@@ -41,12 +46,20 @@ public class FruitSpawner : MonoBehaviour {
             LevelManager.Instance.OnLevelCompleted -= LevelManager_OnLevelCompleted;
         }
         
-        if (Player.Instance != null) {
+        if (isSubscribedToPlayer && Player.Instance != null) {
             Player.Instance.OnGameOver -= Player_OnGameOver;
         }
+        isSubscribedToPlayer = false;
 
         Pellet.OnAnyPelletEaten -= Pellet_OnAnyPelletEaten;
         Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
+    }
+
+    private void TrySubscribeToPlayer() {
+        if (isSubscribedToPlayer || Player.Instance == null) return;
+
+        Player.Instance.OnGameOver += Player_OnGameOver;
+        isSubscribedToPlayer = true;
     }
 
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
