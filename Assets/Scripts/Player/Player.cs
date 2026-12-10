@@ -52,8 +52,10 @@ public class Player : MonoBehaviour, ITeleportable {
         ScoreManager.Instance.On10kPointsReached += ScoreManager_On10kPointsReached;
     }
 
-    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
-        AddLife();
+    private void Update() {
+        if (isMovementLocked) return;
+
+        HandleMovement();
     }
 
     private void OnDisable() {
@@ -69,7 +71,20 @@ public class Player : MonoBehaviour, ITeleportable {
             ScoreManager.Instance.On10kPointsReached -= ScoreManager_On10kPointsReached;
         }
     }
-    
+
+    private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
+        isMovementLocked = true;
+
+        SetWalking(false);
+    }
+
+    private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        SetPosition(e.GetLevel().GetPlayerSpawnPosition());
+        targetPosition = transform.position;
+
+        ResetState();
+    }
+
     private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
         if (isMovementLocked) return;
 
@@ -81,10 +96,28 @@ public class Player : MonoBehaviour, ITeleportable {
         LoseLife();
     }
 
-    private IEnumerator DeathSequenceRoutine() {
-        yield return new WaitForSeconds(deathFreezeSeconds);
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        isMovementLocked = false;
+    }
 
-        OnDeathAnimationStarted?.Invoke(this, EventArgs.Empty);
+    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
+        AddLife();
+    }
+
+    public void ResetLives() {
+        playerLives = STARTING_LIVES;
+    }
+
+    public void SetSpeedMultiplier(float multiplier) {
+        speedMultiplier = Mathf.Max(0f, multiplier);
+    }
+
+    public void TeleportTo(Vector2 position) {
+        Vector2 center = SnapToCellCenter(position);
+
+        SetPosition(center);
+        targetPosition = center;
+        isStopped = true;
     }
 
     private void LoseLife() {
@@ -104,43 +137,6 @@ public class Player : MonoBehaviour, ITeleportable {
         if (playerLives == 3) return;
 
         playerLives++;
-    }
-
-    public void ResetLives() {
-        playerLives = STARTING_LIVES;
-    }
-
-    public byte GetLives() {
-        return playerLives;
-    }
-
-    private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
-        SetPosition(e.GetLevel().GetPlayerSpawnPosition());
-        targetPosition = transform.position;
-
-        ResetState();
-    }
-
-    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
-        isMovementLocked = false;
-    }
-
-    private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
-        isMovementLocked = true;
-
-        SetWalking(false);
-    }
-
-    private IEnumerator UnlockMovementRoutine() {
-        yield return new WaitForFixedUpdate();
-
-        isMovementLocked = false;
-    }
-
-    private void Update() {
-        if (isMovementLocked) return;
-
-        HandleMovement();
     }
 
     private void HandleMovement() {
@@ -243,6 +239,18 @@ public class Player : MonoBehaviour, ITeleportable {
         transform.position = new Vector3(position.x, position.y, transform.position.z);
     }
 
+    private IEnumerator DeathSequenceRoutine() {
+        yield return new WaitForSeconds(deathFreezeSeconds);
+
+        OnDeathAnimationStarted?.Invoke(this, EventArgs.Empty);
+    }
+
+    private IEnumerator UnlockMovementRoutine() {
+        yield return new WaitForFixedUpdate();
+
+        isMovementLocked = false;
+    }
+
     private static Vector2 SnapToCellCenter(Vector2 position) {
         return new Vector2(Mathf.Floor(position.x) + 0.5f, Mathf.Floor(position.y) + 0.5f);
     }
@@ -255,8 +263,8 @@ public class Player : MonoBehaviour, ITeleportable {
         return new Vector2(position.x, Mathf.Ceil(position.y - 0.5f) - 0.5f);
     }
 
-    public void SetSpeedMultiplier(float multiplier) {
-        speedMultiplier = Mathf.Max(0f, multiplier);
+    public byte GetLives() {
+        return playerLives;
     }
 
     public bool GetPlayerIsWalking() {
@@ -265,13 +273,5 @@ public class Player : MonoBehaviour, ITeleportable {
 
     public Vector2 GetCurrentDirection() {
         return currentDirection;
-    }
-
-    public void TeleportTo(Vector2 position) {
-        Vector2 center = SnapToCellCenter(position);
-
-        SetPosition(center);
-        targetPosition = center;
-        isStopped = true;
     }
 }

@@ -59,6 +59,12 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
     private readonly Collider2D[] nodeBuffer = new Collider2D[1];
     private readonly Vector2[] candidateBuffer = new Vector2[4];
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticData() {
+        OnAnyGhostCaughtPlayer = null;
+        OnAnyGhostEaten = null;
+    }
+
     private void Awake() {
         obstacleFilter = new ContactFilter2D();
         obstacleFilter.SetLayerMask(obstaclesLayerMask);
@@ -79,6 +85,23 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         RoundStartController.OnRoundStarted += RoundStartController_OnRoundStarted;
     }
 
+    private void Update() {
+        if (isFrozen) return;
+
+        switch (state) {
+            case GhostState.Leaving:
+                UpdateLeaving();
+                break;
+            case GhostState.Normal:
+            case GhostState.Eaten:
+                UpdateGridMovement();
+                break;
+            case GhostState.ReturningToSpawn:
+                UpdateReturningToSpawn();
+                break;
+        }
+    }
+
     private void OnDisable() {
         OnAnyGhostCaughtPlayer -= BaseGhost_OnAnyGhostCaughtPlayer;
         RoundStartController.OnRoundStarted -= RoundStartController_OnRoundStarted;
@@ -93,12 +116,6 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
             GhostModeScheduler.Instance.OnFrightenedStarted -= GhostModeScheduler_OnFrightenedStarted;
             GhostModeScheduler.Instance.OnFrightenedEnded -= GhostModeScheduler_OnFrightenedEnded;
         }
-    }
-    
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStaticData() {
-        OnAnyGhostCaughtPlayer = null;
-        OnAnyGhostEaten = null;
     }
 
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
@@ -126,16 +143,8 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
             StartCoroutine(StartMovingRoutine());
         }
     }
-    
-    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
-        isFrozen = false;
-    }
 
     private void LevelManager_OnLevelCompleted(object sender, LevelManager.OnLevelCompletedEventArgs e) {
-        isFrozen = true;
-    }
-
-    private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
         isFrozen = true;
     }
 
@@ -159,27 +168,83 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         SetFrightened(false);
     }
 
-    private IEnumerator StartMovingRoutine() {
-        yield return new WaitForFixedUpdate();
-
-        ChooseDirection();
+    private void BaseGhost_OnAnyGhostCaughtPlayer(object sender, EventArgs e) {
+        isFrozen = true;
     }
 
-    private void Update() {
-        if (isFrozen) return;
+    private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
+        isFrozen = false;
+    }
 
-        switch (state) {
-            case GhostState.Leaving:
-                UpdateLeaving();
-                break;
-            case GhostState.Normal:
-            case GhostState.Eaten:
-                UpdateGridMovement();
-                break;
-            case GhostState.ReturningToSpawn:
-                UpdateReturningToSpawn();
-                break;
+    public void ReleaseFromHouse() {
+        if (state != GhostState.InHouse) return;
+
+        state = GhostState.Leaving;
+    }
+
+    public void Eat() {
+        if (isFrozen || IsEaten()) return;
+
+        if (!isFrightened) {
+            OnAnyGhostCaughtPlayer?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        if (state != GhostState.Normal) return;
+
+        state = GhostState.Eaten;
+        isReverseRequested = false;
+
+        SetFrightened(false);
+        
+        OnEatenChanged?.Invoke(this, EventArgs.Empty);
+        OnAnyGhostEaten?.Invoke(this, new OnAnyGhostEatenEventArgs(transform.position));
+    }
+
+    public void TeleportTo(Vector2 position) {
+        Vector2 center = SnapToCellCenter(position);
+
+        SetPosition(center);
+        targetPosition = center;
+    }
+
+    protected virtual float GetNormalSpeedMultiplier(LevelTier tier) {
+        return tier.GetGhostNormalSpeedMultiplier();
+    }
+
+    protected virtual bool ShouldIgnoreScatter() {
+        return false;
+    }
+
+    protected abstract Vector2 GetChaseTarget();
+
+    protected Vector2 GetPlayerCell() {
+        if (Player.Instance == null) return transform.position;
+
+        return SnapToCellCenter(Player.Instance.transform.position);
+    }
+
+    protected Vector2 GetPlayerDirection() {
+        return Player.Instance == null ? Vector2.zero : Player.Instance.GetCurrentDirection();
+    }
+
+    protected Vector2 GetScatterCell() {
+        return SnapToCellCenter(scatterTarget);
+    }
+
+    protected Vector2 GetOwnCell() {
+        return SnapToCellCenter(transform.position);
+    }
+
+    protected Vector2 GetCellAheadOfPlayer(float cells, bool replicateOverflowBug) {
+        Vector2 direction = GetPlayerDirection();
+        Vector2 target = GetPlayerCell() + direction * cells;
+
+        if (replicateOverflowBug && direction == Vector2.up) {
+            target += Vector2.left * cells;
+        }
+
+        return target;
     }
 
     private void UpdateGridMovement() {
@@ -252,12 +317,6 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         ChooseDirection();
     }
 
-    public void ReleaseFromHouse() {
-        if (state != GhostState.InHouse) return;
-
-        state = GhostState.Leaving;
-    }
-
     private float GetCurrentSpeed() {
         LevelTier tier = GameManager.Instance.GetCurrentTier();
 
@@ -275,10 +334,6 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         return baseSpeed * multiplier;
     }
 
-    protected virtual float GetNormalSpeedMultiplier(LevelTier tier) {
-        return tier.GetGhostNormalSpeedMultiplier();
-    }
-
     private void SetCurrentDirection(Vector2 direction) {
         if (currentDirection == direction) return;
 
@@ -291,33 +346,6 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
 
         isFrightened = value;
         OnFrightenedChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    public bool IsFrightened() {
-        return isFrightened;
-    }
-
-    public bool IsEaten() {
-        return state == GhostState.Eaten || state == GhostState.ReturningToSpawn;
-    }
-
-    public void Eat() {
-        if (isFrozen || IsEaten()) return;
-
-        if (!isFrightened) {
-            OnAnyGhostCaughtPlayer?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
-        if (state != GhostState.Normal) return;
-
-        state = GhostState.Eaten;
-        isReverseRequested = false;
-
-        SetFrightened(false);
-        
-        OnEatenChanged?.Invoke(this, EventArgs.Empty);
-        OnAnyGhostEaten?.Invoke(this, new OnAnyGhostEatenEventArgs(transform.position));
     }
 
     private void OnCellCenterReached() {
@@ -397,41 +425,6 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         return GetChaseTarget();
     }
 
-    protected virtual bool ShouldIgnoreScatter() {
-        return false;
-    }
-
-    protected abstract Vector2 GetChaseTarget();
-
-    protected Vector2 GetPlayerCell() {
-        if (Player.Instance == null) return transform.position;
-
-        return SnapToCellCenter(Player.Instance.transform.position);
-    }
-
-    protected Vector2 GetPlayerDirection() {
-        return Player.Instance == null ? Vector2.zero : Player.Instance.GetCurrentDirection();
-    }
-
-    protected Vector2 GetScatterCell() {
-        return SnapToCellCenter(scatterTarget);
-    }
-
-    protected Vector2 GetOwnCell() {
-        return SnapToCellCenter(transform.position);
-    }
-
-    protected Vector2 GetCellAheadOfPlayer(float cells, bool replicateOverflowBug) {
-        Vector2 direction = GetPlayerDirection();
-        Vector2 target = GetPlayerCell() + direction * cells;
-
-        if (replicateOverflowBug && direction == Vector2.up) {
-            target += Vector2.left * cells;
-        }
-
-        return target;
-    }
-
     private bool CanMove(Vector2 direction) {
         int hitCount = Physics2D.BoxCast(transform.position, BOX_SIZE, 0f, direction, obstacleFilter, hitBuffer,
             CELL_SIZE);
@@ -443,15 +436,22 @@ public abstract class BaseGhost : MonoBehaviour, ITeleportable, IEdible {
         transform.position = new Vector3(position.x, position.y, transform.position.z);
     }
 
+    private IEnumerator StartMovingRoutine() {
+        yield return new WaitForFixedUpdate();
+
+        ChooseDirection();
+    }
+
     protected static Vector2 SnapToCellCenter(Vector2 position) {
         return new Vector2(Mathf.Floor(position.x) + 0.5f, Mathf.Floor(position.y) + 0.5f);
     }
 
-    public void TeleportTo(Vector2 position) {
-        Vector2 center = SnapToCellCenter(position);
+    public bool IsFrightened() {
+        return isFrightened;
+    }
 
-        SetPosition(center);
-        targetPosition = center;
+    public bool IsEaten() {
+        return state == GhostState.Eaten || state == GhostState.ReturningToSpawn;
     }
 
     public Vector2 GetCurrentDirection() {

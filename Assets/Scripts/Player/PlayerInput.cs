@@ -45,26 +45,6 @@ public class PlayerInput : MonoBehaviour {
         
         playerInputActions.Player.Enable();
     }
-    
-    private void ToggleMute_OnPerformed(InputAction.CallbackContext obj) {
-        OnMutePressed?.Invoke(this, EventArgs.Empty);
-    }
-    
-    private void Pause_OnPerformed(InputAction.CallbackContext obj) {
-        OnPausePressed?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void ConfirmGameOver_Onperformed(InputAction.CallbackContext obj) {
-        OnConfirmPressed?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void Move_OnCanceled(InputAction.CallbackContext obj) {
-        ProcessRawInput(Vector2.zero);
-    }
-
-    private void Move_OnPerformed(InputAction.CallbackContext obj) {
-        ProcessRawInput(obj.ReadValue<Vector2>());
-    }
 
     private void OnDestroy() {
         playerInputActions.Player.Move.performed -= Move_OnPerformed;
@@ -75,6 +55,26 @@ public class PlayerInput : MonoBehaviour {
 
         playerInputActions.Player.Disable();
         playerInputActions.Dispose();
+    }
+
+    private void Move_OnPerformed(InputAction.CallbackContext obj) {
+        ProcessRawInput(obj.ReadValue<Vector2>());
+    }
+
+    private void Move_OnCanceled(InputAction.CallbackContext obj) {
+        ProcessRawInput(Vector2.zero);
+    }
+
+    private void ConfirmGameOver_Onperformed(InputAction.CallbackContext obj) {
+        OnConfirmPressed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Pause_OnPerformed(InputAction.CallbackContext obj) {
+        OnPausePressed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ToggleMute_OnPerformed(InputAction.CallbackContext obj) {
+        OnMutePressed?.Invoke(this, EventArgs.Empty);
     }
 
     private void ProcessRawInput(Vector2 rawInput) {

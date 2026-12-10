@@ -22,6 +22,17 @@ public class GhostHouseReleaser : MonoBehaviour {
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
     }
 
+    private void Update() {
+        if (!isTimerRunning || nextIndex >= releaseQueue.Length) return;
+
+        secondsSinceLastDot += Time.deltaTime;
+
+        if (secondsSinceLastDot < noDotTimeoutSeconds) return;
+
+        ReleaseNextGhost();
+        ReleaseReadyGhosts();
+    }
+
     private void OnDisable() {
         if (LevelManager.Instance != null) {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
@@ -49,17 +60,6 @@ public class GhostHouseReleaser : MonoBehaviour {
     private void RoundStartController_OnRoundStarted(object sender, EventArgs e) {
         isTimerRunning = true;
 
-        ReleaseReadyGhosts();
-    }
-
-    private void Update() {
-        if (!isTimerRunning || nextIndex >= releaseQueue.Length) return;
-
-        secondsSinceLastDot += Time.deltaTime;
-
-        if (secondsSinceLastDot < noDotTimeoutSeconds) return;
-
-        ReleaseNextGhost();
         ReleaseReadyGhosts();
     }
 

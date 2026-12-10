@@ -25,6 +25,18 @@ public class ScoreUI : MonoBehaviour {
         UpdateHighScoreVisual();
     }
 
+    private void OnApplicationFocus(bool hasFocus) {
+        if (!hasFocus) FlushHighScore();
+    }
+
+    private void OnApplicationPause(bool isPaused) {
+        if (isPaused) FlushHighScore();
+    }
+
+    private void OnApplicationQuit() {
+        FlushHighScore();
+    }
+
     private void OnDisable() {
         FlushHighScore();
     }
@@ -38,22 +50,6 @@ public class ScoreUI : MonoBehaviour {
             
             Player.Instance.OnGameOver -= Player_OnGameOver;}
     }
-    
-    private void OnApplicationFocus(bool hasFocus) {
-        if (!hasFocus) FlushHighScore();
-    }
-
-    private void OnApplicationPause(bool isPaused) {
-        if (isPaused) FlushHighScore();
-    }
-
-    private void OnApplicationQuit() {
-        FlushHighScore();
-    }
-    
-    private void Player_OnGameOver(object sender, EventArgs e) {
-        FlushHighScore();
-    }
 
     private void ScoreManager_OnScoreChanged(object sender, EventArgs e) {
         int currentScore = ScoreManager.Instance.GetScore();
@@ -63,6 +59,10 @@ public class ScoreUI : MonoBehaviour {
         if (TryRaiseHighScore(currentScore)) {
             UpdateHighScoreVisual();
         }
+    }
+
+    private void Player_OnGameOver(object sender, EventArgs e) {
+        FlushHighScore();
     }
 
     private bool TryRaiseHighScore(int currentScore) {

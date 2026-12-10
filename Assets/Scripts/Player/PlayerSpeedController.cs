@@ -21,17 +21,6 @@ public class PlayerSpeedController : MonoBehaviour {
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
     }
 
-    private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
-        if (eatingGraceCoroutine != null) {
-            StopCoroutine(eatingGraceCoroutine);
-        }
-
-        isEating = true;
-        ApplySpeed();
-
-        eatingGraceCoroutine = StartCoroutine(EatingGraceRoutine());
-    }
-
     private void Start() {
         GameManager.Instance.OnLevelChanged += GameManager_OnLevelChanged;
 
@@ -45,18 +34,21 @@ public class PlayerSpeedController : MonoBehaviour {
         eatingGraceCoroutine = null;
     }
 
-    private IEnumerator EatingGraceRoutine() {
-        yield return eatingGraceWait;
-
-        isEating = false;
-        eatingGraceCoroutine = null;
-        ApplySpeed();
-    }
-
     private void OnDestroy() {
         if (GameManager.Instance != null) {
             GameManager.Instance.OnLevelChanged -= GameManager_OnLevelChanged;
         }
+    }
+
+    private void Pellet_OnAnyPelletEaten(object sender, Pellet.OnAnyPelletEatenEventArgs e) {
+        if (eatingGraceCoroutine != null) {
+            StopCoroutine(eatingGraceCoroutine);
+        }
+
+        isEating = true;
+        ApplySpeed();
+
+        eatingGraceCoroutine = StartCoroutine(EatingGraceRoutine());
     }
 
     private void GameManager_OnLevelChanged(object sender, EventArgs e) {
@@ -69,5 +61,13 @@ public class PlayerSpeedController : MonoBehaviour {
         float multiplier = isEating ? tier.GetPacmanEatingDotsSpeedMultiplier() : tier.GetPacmanNormalSpeedMultiplier();
         
         player.SetSpeedMultiplier(multiplier);
+    }
+
+    private IEnumerator EatingGraceRoutine() {
+        yield return eatingGraceWait;
+
+        isEating = false;
+        eatingGraceCoroutine = null;
+        ApplySpeed();
     }
 }

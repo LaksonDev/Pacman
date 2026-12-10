@@ -10,12 +10,6 @@ public class GhostEatFreezeController : MonoBehaviour {
         BaseGhost.OnAnyGhostEaten += BaseGhost_OnAnyGhostEaten;
     }
 
-    private void OnDisable() {
-        BaseGhost.OnAnyGhostEaten -= BaseGhost_OnAnyGhostEaten;
-
-        EndFreeze();
-    }
-
     private void Update() {
         if (!isFreezing) return;
 
@@ -26,6 +20,12 @@ public class GhostEatFreezeController : MonoBehaviour {
         if (freezeTimeLeft <= 0f) {
             EndFreeze();
         }
+    }
+
+    private void OnDisable() {
+        BaseGhost.OnAnyGhostEaten -= BaseGhost_OnAnyGhostEaten;
+
+        EndFreeze();
     }
 
     private void BaseGhost_OnAnyGhostEaten(object sender, BaseGhost.OnAnyGhostEatenEventArgs e) {

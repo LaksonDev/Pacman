@@ -44,17 +44,6 @@ public class WallsFlashVisual : MonoBehaviour {
         flashRoutine = StartCoroutine(FlashRoutine());
     }
 
-    private IEnumerator FlashRoutine() {
-        float startTime = Time.time;
-
-        while (true) {
-            int phase = Mathf.FloorToInt((Time.time - startTime) / flashInterval);
-            SetFlashAmount(phase % 2 == 0 ? 1f : 0f);
-
-            yield return null;
-        }
-    }
-
     private void StopFlashing() {
         if (flashRoutine != null) {
             StopCoroutine(flashRoutine);
@@ -68,5 +57,16 @@ public class WallsFlashVisual : MonoBehaviour {
         if (wallsMaterial == null) return;
         
         wallsMaterial.SetFloat(FLASH_AMOUNT, amount);
+    }
+
+    private IEnumerator FlashRoutine() {
+        float startTime = Time.time;
+
+        while (true) {
+            int phase = Mathf.FloorToInt((Time.time - startTime) / flashInterval);
+            SetFlashAmount(phase % 2 == 0 ? 1f : 0f);
+
+            yield return null;
+        }
     }
 }

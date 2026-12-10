@@ -25,6 +25,16 @@ public class FruitSpawner : MonoBehaviour {
         Player.Instance.OnGameOver += Player_OnGameOver;
     }
 
+    private void Update() {
+        if (activeFruit == null) return;
+
+        fruitTimeLeft -= Time.deltaTime;
+
+        if (fruitTimeLeft <= 0f) {
+            DespawnFruit();
+        }
+    }
+
     private void OnDisable() {
         if (LevelManager.Instance != null) {
             LevelManager.Instance.OnLevelLoaded -= LevelManager_OnLevelLoaded;
@@ -39,16 +49,6 @@ public class FruitSpawner : MonoBehaviour {
         Fruit.OnAnyFruitEaten -= Fruit_OnAnyFruitEaten;
     }
 
-    private void Update() {
-        if (activeFruit == null) return;
-
-        fruitTimeLeft -= Time.deltaTime;
-
-        if (fruitTimeLeft <= 0f) {
-            DespawnFruit();
-        }
-    }
-
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         isGameOver = false;
 
@@ -58,11 +58,6 @@ public class FruitSpawner : MonoBehaviour {
             nextThresholdIndex = 0;
         }
 
-        DespawnFruit();
-    }
-    
-    private void Player_OnGameOver(object sender, EventArgs e) {
-        isGameOver = true;
         DespawnFruit();
     }
 
@@ -82,6 +77,17 @@ public class FruitSpawner : MonoBehaviour {
         SpawnFruit();
     }
 
+    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
+        if ((Fruit)sender == activeFruit) {
+            activeFruit = null;
+        }
+    }
+
+    private void Player_OnGameOver(object sender, EventArgs e) {
+        isGameOver = true;
+        DespawnFruit();
+    }
+
     private void SpawnFruit() {
         if (isGameOver) return;
 
@@ -95,12 +101,6 @@ public class FruitSpawner : MonoBehaviour {
         activeFruit.Setup(fruitSO);
 
         fruitTimeLeft = Random.Range(lifetimeRangeSeconds.x, lifetimeRangeSeconds.y);
-    }
-
-    private void Fruit_OnAnyFruitEaten(object sender, Fruit.OnAnyFruitEatenEventArgs e) {
-        if ((Fruit)sender == activeFruit) {
-            activeFruit = null;
-        }
     }
 
     private void DespawnFruit() {

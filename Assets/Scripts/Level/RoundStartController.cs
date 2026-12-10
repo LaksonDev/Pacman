@@ -5,12 +5,12 @@ public class RoundStartController : MonoBehaviour {
 
     public static event EventHandler OnRoundStarted;
 
+    private bool isWaitingForStart;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticData() {
         OnRoundStarted = null;
     }
-
-    private bool isWaitingForStart;
 
     private void OnEnable() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;

@@ -18,10 +18,6 @@ public class LivesUI : MonoBehaviour {
         RefreshIcons();
     }
 
-    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
-        RefreshIcons();
-    }
-
     private void OnDestroy() {
         if (Player.Instance != null) {
             Player.Instance.OnLifeLost -= Player_OnLivesChanged;
@@ -42,6 +38,10 @@ public class LivesUI : MonoBehaviour {
     }
 
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
+        RefreshIcons();
+    }
+
+    private void ScoreManager_On10kPointsReached(object sender, EventArgs e) {
         RefreshIcons();
     }
 

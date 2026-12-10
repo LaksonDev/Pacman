@@ -15,6 +15,10 @@ public struct LevelTier {
     [SerializeField, Range(0f, MAX_SPEED_PERCENT)] private float ghostEatenSpeedPercent;
     [SerializeField, Min(0f)] private float frightenedDurationSeconds;
 
+    private static float PercentToMultiplier(float percent) {
+        return percent / 100f;
+    }
+
     public int GetFromLevel() {
         return fromLevel;
     }
@@ -45,9 +49,5 @@ public struct LevelTier {
 
     public float GetFrightenedDuration() {
         return frightenedDurationSeconds;
-    }
-
-    private static float PercentToMultiplier(float percent) {
-        return percent / 100f;
     }
 }

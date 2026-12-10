@@ -62,63 +62,16 @@ public class LevelManager : MonoBehaviour {
         Instance = this;
     }
 
+    private void OnEnable() {
+        pelletCounter.OnAllPelletsEaten += PelletCounter_OnAllPelletsEaten;
+    }
+
     private void Start() {
         Player.Instance.OnLifeLost += Player_OnLifeLost;
         Player.Instance.OnGameOver += Player_OnGameOver;
         PlayerInput.Instance.OnConfirmPressed += PlayerInput_OnConfirmPressed;
 
         LoadLevel(startingLevelNumber);
-    }
-
-    private void PlayerInput_OnConfirmPressed(object sender, EventArgs e) {
-        if (!isWaitingForRestartInput) return;
-        if (GameManager.Instance.IsGamePaused()) return;
-
-        isWaitingForRestartInput = false;
-        RestartGame();
-    }
-
-    private IEnumerator LoadNextLevelRoutine() {
-        yield return new WaitForSeconds(levelCompleteDelay);
-        
-        GameManager.Instance.AdvanceLevel();
-        LoadLevel(currentLevelNumber + 1);
-        isTransitioning = false;
-    }
-
-    private void LoadLevel(int levelNumber) {
-        Level levelPrefab = levelCatalogSO.GetLevelPrefab(levelNumber);
-        if (levelPrefab == null) return;
-        
-        UnloadCurrentLevel();
-        
-        pelletCounter.ResetCount();
-
-        currentLevel = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
-        currentLevel.name = levelPrefab.name;
-        currentLevelNumber = levelNumber;
-        
-        OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber, false));
-    }
-    
-    private void RestartGame() {
-        ScoreManager.Instance.ResetScore();
-        Player.Instance.ResetLives();
-        GameManager.Instance.ResetLevel();
-        LoadLevel(startingLevelNumber);
-        isTransitioning = false;
-    }
-
-    private void UnloadCurrentLevel() {
-        if (currentLevel == null) return;
-        
-        currentLevel.gameObject.SetActive(false);
-        Destroy(currentLevel.gameObject);
-        currentLevel = null;
-    }
-
-    private void OnEnable() {
-        pelletCounter.OnAllPelletsEaten += PelletCounter_OnAllPelletsEaten;
     }
 
     private void OnDisable() {
@@ -139,7 +92,15 @@ public class LevelManager : MonoBehaviour {
             Instance = null;
         }
     }
-    
+
+    private void PelletCounter_OnAllPelletsEaten(object sender, EventArgs e) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        
+        OnLevelCompleted?.Invoke(this, new OnLevelCompletedEventArgs(currentLevelNumber));
+        StartCoroutine(LoadNextLevelRoutine());
+    }
+
     private void Player_OnLifeLost(object sender, EventArgs e) {
         if (isTransitioning) return;
         isTransitioning = true;
@@ -153,7 +114,54 @@ public class LevelManager : MonoBehaviour {
 
         StartCoroutine(GameOverRoutine());
     }
-    
+
+    private void PlayerInput_OnConfirmPressed(object sender, EventArgs e) {
+        if (!isWaitingForRestartInput) return;
+        if (GameManager.Instance.IsGamePaused()) return;
+
+        isWaitingForRestartInput = false;
+        RestartGame();
+    }
+
+    private void LoadLevel(int levelNumber) {
+        Level levelPrefab = levelCatalogSO.GetLevelPrefab(levelNumber);
+        if (levelPrefab == null) return;
+        
+        UnloadCurrentLevel();
+        
+        pelletCounter.ResetCount();
+
+        currentLevel = Instantiate(levelPrefab, Vector3.zero, Quaternion.identity);
+        currentLevel.name = levelPrefab.name;
+        currentLevelNumber = levelNumber;
+        
+        OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber, false));
+    }
+
+    private void RestartGame() {
+        ScoreManager.Instance.ResetScore();
+        Player.Instance.ResetLives();
+        GameManager.Instance.ResetLevel();
+        LoadLevel(startingLevelNumber);
+        isTransitioning = false;
+    }
+
+    private void UnloadCurrentLevel() {
+        if (currentLevel == null) return;
+        
+        currentLevel.gameObject.SetActive(false);
+        Destroy(currentLevel.gameObject);
+        currentLevel = null;
+    }
+
+    private IEnumerator LoadNextLevelRoutine() {
+        yield return new WaitForSeconds(levelCompleteDelay);
+        
+        GameManager.Instance.AdvanceLevel();
+        LoadLevel(currentLevelNumber + 1);
+        isTransitioning = false;
+    }
+
     private IEnumerator GameOverRoutine() {
         yield return new WaitForSeconds(gameOverInputDelay);
 
@@ -165,14 +173,6 @@ public class LevelManager : MonoBehaviour {
 
         OnLevelLoaded?.Invoke(this, new OnLevelLoadedEventArgs(currentLevel, currentLevelNumber, true));
         isTransitioning = false;
-    }
-
-    private void PelletCounter_OnAllPelletsEaten(object sender, EventArgs e) {
-        if (isTransitioning) return;
-        isTransitioning = true;
-        
-        OnLevelCompleted?.Invoke(this, new OnLevelCompletedEventArgs(currentLevelNumber));
-        StartCoroutine(LoadNextLevelRoutine());
     }
 
     public Level GetCurentLevel() {

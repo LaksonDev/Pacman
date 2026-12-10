@@ -80,10 +80,6 @@ public class SoundManager : MonoBehaviour {
         }
     }
 
-    private void GameManager_OnPauseChanged(object sender, GameManager.OnPauseChangedEventArgs e) {
-        SetAudioPaused(e.IsPaused());
-    }
-
     private void PlayerInput_OnMutePressed(object sender, EventArgs e) {
         isMuted = !isMuted;
         sfxSource.mute = isMuted;
@@ -91,22 +87,10 @@ public class SoundManager : MonoBehaviour {
         musicSource.mute = isMuted;
     }
 
-    private void SetAudioPaused(bool isPaused) {
-        AudioSource[] audioSources = { sfxSource, pelletSource, musicSource };
-
-        foreach (AudioSource audioSource in audioSources) {
-            if (isPaused) {
-                audioSource.Pause();
-            } else {
-                audioSource.UnPause();
-            }
-        }
+    private void GameManager_OnPauseChanged(object sender, GameManager.OnPauseChangedEventArgs e) {
+        SetAudioPaused(e.IsPaused());
     }
 
-    private bool IsGamePaused() {
-        return GameManager.Instance != null && GameManager.Instance.IsGamePaused();
-    }
-    
     private void LevelManager_OnLevelLoaded(object sender, LevelManager.OnLevelLoadedEventArgs e) {
         PlayReadyMusic();
     }
@@ -140,6 +124,22 @@ public class SoundManager : MonoBehaviour {
         PlaySfx(audioClipsRefsSO.GetExtraLife());
     }
 
+    private void SetAudioPaused(bool isPaused) {
+        AudioSource[] audioSources = { sfxSource, pelletSource, musicSource };
+
+        foreach (AudioSource audioSource in audioSources) {
+            if (isPaused) {
+                audioSource.Pause();
+            } else {
+                audioSource.UnPause();
+            }
+        }
+    }
+
+    private bool IsGamePaused() {
+        return GameManager.Instance != null && GameManager.Instance.IsGamePaused();
+    }
+
     private void PlayReadyMusic() {
         PlayMusic(audioClipsRefsSO.GetMusicReady(), false);
     }
@@ -161,13 +161,6 @@ public class SoundManager : MonoBehaviour {
         }
 
         pelletSoundRoutine = StartCoroutine(PelletSoundRoutine());
-    }
-
-    private IEnumerator PelletSoundRoutine() {
-        yield return pelletSoundWait;
-
-        pelletSource.Stop();
-        pelletSoundRoutine = null;
     }
 
     private void PlayMusic(AudioClip clip, bool loop) {
@@ -195,5 +188,12 @@ public class SoundManager : MonoBehaviour {
         audioSource.spatialBlend = 0f;
         audioSource.volume = volume;
         return audioSource;
+    }
+
+    private IEnumerator PelletSoundRoutine() {
+        yield return pelletSoundWait;
+
+        pelletSource.Stop();
+        pelletSoundRoutine = null;
     }
 }
