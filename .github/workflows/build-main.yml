@@ -13,7 +13,6 @@ concurrency:
 jobs:
   build:
     name: Build WebGL
-    # Guards manual workflow_dispatch runs too: only main may produce this build.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -26,11 +25,6 @@ jobs:
       UNITY_NO_CONSENT_PROMPT: "1"
       UNITY_NO_CRASH_REPORT: "1"
       UNITY_INSTALL_MISSING_TOOLS: "1"
-      # Build Profile asset path, relative to the project root.
-      # VERIFY this matches the actual asset location in your project.
-      BUILD_PROFILE: "Assets/Settings/Build Profiles/WebGL.asset"
-      # Output folder, relative to the workspace. Used by build, cleanup and upload.
-      BUILD_OUTPUT: "build/WebGL"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,8 +36,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          # ProjectVersion.txt in the key invalidates the cache on editor upgrades.
-          key: Library-cli-WebGL-${{ hashFiles('ProjectSettings/ProjectVersion.txt', 'Packages/packages-lock.json') }}
+          key: Library-cli-WebGL-${{ hashFiles('Packages/packages-lock.json') }}
           restore-keys: |
             Library-cli-WebGL-
 
@@ -89,46 +82,42 @@ jobs:
         run: |
           set -euo pipefail
           EDITOR_DIR=$(dirname "$UNITY_EDITOR_PATH")
+          find "$EDITOR_DIR" -type f -name 'Unity.Licensing.Client*'
           LICENSING_CLIENT=$(find "$EDITOR_DIR" -type f \( -name 'Unity.Licensing.Client' -o -name 'Unity.Licensing.Client.exe' \) | head -n1)
           test -n "$LICENSING_CLIENT"
           chmod +x "$LICENSING_CLIENT" || true
           echo "UNITY_LICENSING_CLIENT=$LICENSING_CLIENT" >> "$GITHUB_ENV"
           "$LICENSING_CLIENT" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD"
 
-      - name: Verify build profile exists
-        run: |
-          set -euo pipefail
-          # Fail fast with a clear message instead of a cryptic Unity error later.
-          if [ ! -f "$BUILD_PROFILE" ]; then
-            echo "::error::Build profile not found: $BUILD_PROFILE"
-            exit 1
-          fi
-
       - name: Build player
         timeout-minutes: 60
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/$BUILD_OUTPUT"
+          mkdir -p "$(dirname "${{ matrix.output }}")"
+          PREFIX=""
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            PREFIX="xvfb-run --auto-servernum"
+          fi
           LOG_FILE="$GITHUB_WORKSPACE/unity-build.log"
           : > "$LOG_FILE"
-
-          # Stream the Unity log to the Actions console while the build runs.
-          tail -n +1 -f "$LOG_FILE" &
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            TAIL_FILE="$(cygpath -u "$LOG_FILE")"
+          else
+            TAIL_FILE="$LOG_FILE"
+          fi
+          tail -n +1 -f "$TAIL_FILE" &
           TAIL_PID=$!
-
-          # Capture Unity's exit code manually so the tail process is always cleaned up.
           set +e
-          xvfb-run --auto-servernum "$UNITY_EDITOR_PATH" \
+          $PREFIX "$UNITY_EDITOR_PATH" \
             -batchmode \
             -nographics \
             -quit \
             -projectPath "$GITHUB_WORKSPACE" \
-            -activeBuildProfile "$BUILD_PROFILE" \
-            -build "$GITHUB_WORKSPACE/$BUILD_OUTPUT" \
+            -activeBuildProfile "${{ matrix.profile }}" \
+            -build "$GITHUB_WORKSPACE/${{ matrix.output }}" \
             -logFile "$LOG_FILE"
           UNITY_EXIT=$?
           set -e
-
           sleep 3
           kill "$TAIL_PID" 2>/dev/null || true
           exit "$UNITY_EXIT"
@@ -141,10 +130,15 @@ jobs:
             "$UNITY_LICENSING_CLIENT" --return-ulf
           fi
 
+      - name: Remove IL2CPP backup folder
+        run: |
+          set -euo pipefail
+          find "${{ matrix.artifactPath }}" -maxdepth 1 -type d -name '*_BackUpThisFolder_ButDontShipItWithYourGame' -exec rm -rf {} +
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Build-WebGL
-          path: ${{ env.BUILD_OUTPUT }}
+          path: build/WebGL
           retention-days: 2
           if-no-files-found: error
