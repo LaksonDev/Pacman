@@ -17,7 +17,7 @@ public class FruitSpawner : MonoBehaviour {
     private float fruitTimeLeft;
     private bool isGameOver;
 
-    private void OnEnable() {
+    private void Start() {
         LevelManager.Instance.OnLevelLoaded += LevelManager_OnLevelLoaded;
         LevelManager.Instance.OnLevelCompleted += LevelManager_OnLevelCompleted;
         Pellet.OnAnyPelletEaten += Pellet_OnAnyPelletEaten;
