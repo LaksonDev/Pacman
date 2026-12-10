@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4d24aa48f8283c4497a3713925b63a6, type: 3}
+  m_Name: AudioClipsRefsSO
+  m_EditorClassIdentifier: Assembly-CSharp::AudioClipsRefsSO
+  musicReady: {fileID: 8300000, guid: 9d44b46babc14b04b8eb96bfe65ac73c, type: 3}
+  musicGameplay: {fileID: 0}
+  musicFrightened: {fileID: 0}
+  musicLevelComplete: {fileID: 8300000, guid: 68b15eb40b8bdc545a4ab22c3e4a00b5, type: 3}
+  musicGameOver: {fileID: 0}
+  pelletWaka: {fileID: 8300000, guid: 53857176a9da95947be49c2af0e23b72, type: 3}
+  ghostEaten: {fileID: 8300000, guid: 534b9c5d2556e7443b98a8d10e593810, type: 3}
+  fruitEaten: {fileID: 8300000, guid: 30de7335298931d4bb2e438a82bfd2ef, type: 3}
+  pacmanDeath: {fileID: 8300000, guid: 1c4999093297cbb4bb83cab648dd47be, type: 3}
+  extraLife: {fileID: 8300000, guid: 2b11777e4f0c6ef49b6eccfdabdb1258, type: 3}

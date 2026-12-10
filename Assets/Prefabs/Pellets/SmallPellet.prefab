@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &6048969118781658382
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 920838009369859510, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: pelletSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 7d5428dda544ba94a9e0131c2503c3ec, type: 2}
+    - target: {fileID: 3145915192409826788, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 8c3087f14f6c62b4e80b25df0276968e, type: 3}
+    - target: {fileID: 3145915192409826788, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3220800456806171748, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_Size.x
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3220800456806171748, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_Size.y
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 6119020967640840739, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_Name
+      value: SmallPellet
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411293993369166831, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7159660874114034750, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
+      propertyPath: m_Name
+      value: SmallPelletVisual
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d00754c46bec2ef40b11b0fe8190a6e1, type: 3}
